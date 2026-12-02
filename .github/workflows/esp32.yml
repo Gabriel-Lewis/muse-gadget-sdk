@@ -233,6 +233,9 @@ jobs:
           - board: espressif-s3-devkitc-1
             target: esp32s3
             overlays: ";devices/sdkconfig.espressif-s3-devkitc-1"
+          - board: waveshare-s3-eth
+            target: esp32s3
+            overlays: ";devices/sdkconfig.waveshare-s3-eth"
           - board: seeed-respeaker-lite
             target: esp32s3
             overlays: ";devices/sdkconfig.seeed-respeaker-lite"

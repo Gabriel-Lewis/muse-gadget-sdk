@@ -47,3 +47,9 @@ dependencies:
     version: "~1.4.2"
     rules:
       - if: '$CONFIG{MUSE_BOARD_ID} == "waveshare_p4_lcd35"'
+  # The W5500 SPI Ethernet uplink (main/eth_uplink.c). ESP-IDF 6 moved the
+  # SPI Ethernet drivers out of esp_eth into the registry.
+  espressif/w5500:
+    version: "^2.0.1"
+    rules:
+      - if: "$CONFIG{HOMEHUB_UPLINK_ETHERNET_W5500} == True"

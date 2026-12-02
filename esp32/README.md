@@ -274,6 +274,7 @@ serial logs because its vendor LED ring is not a Muse status indicator.
 | ESP32-C5 DevKitC-1 | Status light and button | `idf.py build` |
 | ESP32-C6 devkit without PSRAM | Status light and button | `tools/board.sh c6-nopsram build` |
 | Espressif ESP32-S3-DevKitC-1 | Status light and button | `tools/board.sh espressif-s3-devkitc-1 build` |
+| Waveshare ESP32-S3-ETH | Status light and button, on the network over Ethernet instead of Wi-Fi | `tools/board.sh waveshare-s3-eth build` |
 | ideaspark ESP32 with 1.9" display | Status on screen, images | `tools/board.sh ideaspark build` |
 | [OLIGHKER-ESP32-AIO-01-EPD420-4C-MUSE](devices/olighker-esp32-aio-01-epd420-4c-muse.md) | Four-color e-paper status and images | `tools/board.sh olighker-esp32-aio-01-epd420-4c-muse build` |
 | Waveshare ESP32-C6-LCD-1.47 | Status on screen, images | `tools/board.sh waveshare-c6-lcd-147 build` |

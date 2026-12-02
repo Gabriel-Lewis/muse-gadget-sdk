@@ -32,6 +32,7 @@ session to Muse. The rest depends on the hardware.
 | **ESP32-C5 DevKitC-1** | ESP32-C5 | None (RGB status light) | 8 MB / 8 MB | [Espressif docs](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c5/esp32-c5-devkitc-1/index.html) | [DigiKey](https://www.digikey.com/en/products/result?keywords=ESP32-C5-DevKitC-1) |
 | **ESP32-C6 devkit without PSRAM** | ESP32-C6 | None (RGB status light) | 8 MB or more / none | [Espressif docs](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html) | — |
 | **Espressif ESP32-S3-DevKitC-1 (N8R8)** | ESP32-S3 | None (RGB status light) | 8 MB / 8 MB | [Espressif docs](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) | — |
+| **[Waveshare ESP32-S3-ETH](#waveshare-esp32-s3-eth)** | ESP32-S3 | None (RGB status light), W5500 Ethernet | 16 MB / 8 MB | [Waveshare wiki](https://www.waveshare.com/wiki/ESP32-S3-ETH) | — |
 | **ideaspark ESP32 with 1.9" display** | ESP32 | 1.9" 170×320 LCD | 16 MB / none | — | [Amazon](https://www.amazon.com/s?k=ideaspark+ESP32+1.9+inch+ST7789) |
 | **[OLIGHKER-ESP32-AIO-01-EPD420-4C-MUSE](olighker-esp32-aio-01-epd420-4c-muse.md)** | ESP32 | 4.2″ 400×300 four-color e-paper | 4 MB / none | [Panel wiki](https://olighker.com/wiki/4.2_inch_E-Paper_4c_Display) | — |
 | **Waveshare ESP32-C6-LCD-1.47** | ESP32-C6 | 1.47" 172×320 LCD (ST7789) | 4 MB / none | [Waveshare wiki](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | [Waveshare](https://www.waveshare.com/esp32-c6-lcd-1.47.htm) |
@@ -607,6 +608,30 @@ Gadget breathed orange while advertising. Serial logged
 `LED status ready: addressable RGB (GPIO=48)` and heartbeats with
 `ble=advertising`, with no panic.
 
+## Waveshare ESP32-S3-ETH
+
+The [S3-ETH overlay](sdkconfig.waveshare-s3-eth) puts the gadget on the network
+through the board's W5500 Ethernet controller, with DHCP, and never joins
+Wi-Fi (`CONFIG_HOMEHUB_UPLINK_ETHERNET_W5500`). Plug in the cable before
+setting it up. The home-network tunnel, `net.forward` and `device.discover`
+work on the wired LAN as they do on Wi-Fi. The status light is the WS2812 on
+GPIO21 and the BOOT button confirms pairing and resets setup.
+
+Setup still runs over Bluetooth with the Muse app. When the app asks for
+Wi-Fi, its list holds one open network, **Ethernet**, while the cable has a
+link: pick it; there's no password. The gadget keeps it as its network and
+rejoins it at every boot. The Wi-Fi radio is started but never connects, so
+the security draws keep a true RNG once Bluetooth is off
+([`secure_random`](../components/secure_random/README.md)).
+
+Another board with a W5500 on SPI needs only its own overlay: turn on
+`CONFIG_HOMEHUB_UPLINK_ETHERNET_W5500` and set the `CONFIG_HOMEHUB_ETH_*` SPI
+host, clock and pins (`INT` -1 polls the chip instead). The uplink is for the
+headless Link builds; the Muse UI and BLE audio builds keep Wi-Fi. It
+replaces Wi-Fi rather than adding to it, so a board that was set up over
+Wi-Fi needs setting up again (hold BOOT for 5 seconds) to save the Ethernet
+network.
+
 ## M5Stack Core2 port
 
 Core2 v1.0 (AXP192 PMU), using Espressif's `m5stack_core_2` BSP.
@@ -1009,6 +1034,7 @@ board's overlays, in order:
 | ESP32-C5 DevKitC-1 | `esp32c5` | none | `idf.py build` |
 | ESP32-C6 devkit without PSRAM | `esp32c6` | [`devices/sdkconfig.c6-nopsram`](sdkconfig.c6-nopsram) | `tools/board.sh c6-nopsram build` |
 | ESP32-S3-DevKitC-1 | `esp32s3` | [`devices/sdkconfig.espressif-s3-devkitc-1`](sdkconfig.espressif-s3-devkitc-1) | `tools/board.sh espressif-s3-devkitc-1 build` |
+| Waveshare ESP32-S3-ETH | `esp32s3` | [`devices/sdkconfig.waveshare-s3-eth`](sdkconfig.waveshare-s3-eth) | `tools/board.sh waveshare-s3-eth build` |
 | ideaspark ESP32 | `esp32` | [`devices/sdkconfig.ideaspark`](sdkconfig.ideaspark) | `tools/board.sh ideaspark build` |
 | Waveshare C6 LCD 1.47 | `esp32c6` | [`devices/sdkconfig.waveshare-c6-lcd-147`](sdkconfig.waveshare-c6-lcd-147) | `tools/board.sh waveshare-c6-lcd-147 build` |
 | [OLIGHKER-ESP32-AIO-01-EPD420-4C-MUSE](olighker-esp32-aio-01-epd420-4c-muse.md) | `esp32` | [`devices/sdkconfig.olighker-esp32-aio-01-epd420-4c-muse`](sdkconfig.olighker-esp32-aio-01-epd420-4c-muse) | `tools/board.sh olighker-esp32-aio-01-epd420-4c-muse build` |

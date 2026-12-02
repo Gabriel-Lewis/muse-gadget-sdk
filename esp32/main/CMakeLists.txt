@@ -24,7 +24,6 @@ set(GADGET_SRCS
     "pipeline_bench.cpp"
     "ghash32.c"
     "fast_gcm.c"
-    "wifi_mgr.c"
     "wifi_known.c"
     "identity.c"
     "token_fp.c"
@@ -55,6 +54,13 @@ set(GADGET_SRCS
     "pairing_transcript.c"
     "factory_test.c"
 )
+
+# The network uplink: one of two implementations of wifi_mgr.h.
+if(CONFIG_HOMEHUB_UPLINK_ETHERNET_W5500)
+    list(APPEND GADGET_SRCS "eth_uplink.c")
+else()
+    list(APPEND GADGET_SRCS "wifi_mgr.c")
+endif()
 
 if(CONFIG_GADGET_SDK_TOKEN_CONSOLE)
     list(APPEND GADGET_SRCS "sdk_token_console.c")
@@ -101,6 +107,9 @@ set(GADGET_REQUIRES
     # is loaded, so this is unconditional; unused code is not linked.
     esp_driver_i2s
     esp_driver_pcnt
+    # The W5500 Ethernet uplink's (eth_uplink.c), for the same reason; the
+    # w5500 driver itself comes from idf_component.yml only into those builds.
+    esp_eth
 )
 
 if(CONFIG_MUSE_AVATAR_SYNC)

@@ -1,0 +1,60 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Waveshare ESP32-S3-ETH: an ESP32-S3R8 (8 MB octal PSRAM in the package), 16 MB
+# quad flash, a WIZnet W5500 Ethernet controller on SPI with an RJ45 jack (PoE
+# with the optional PoE module), a WS2812 RGB LED on GPIO21, the BOOT button
+# and the S3's own USB-Serial-JTAG on USB-C. The device reaches the network
+# over Ethernet, not Wi-Fi (CONFIG_HOMEHUB_UPLINK_ETHERNET_W5500). Load last,
+# after sdkconfig.defaults (see README.md in this directory).
+# Source: Waveshare's ESP32-S3-ETH wiki (network port and RGB LED pins).
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_MUSE_DEVICE_MODEL_ID="muse-gadget-waveshare-s3-eth"
+CONFIG_MUSE_DEVICE_MODEL_NAME="Waveshare ESP32-S3-ETH"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# The W5500: MISO GPIO12, MOSI GPIO11, SCLK GPIO13, CS GPIO14, INT GPIO10,
+# RST GPIO9.
+CONFIG_HOMEHUB_UPLINK_ETHERNET_W5500=y
+CONFIG_HOMEHUB_ETH_SPI_HOST=1
+CONFIG_HOMEHUB_ETH_SPI_CLOCK_MHZ=20
+CONFIG_HOMEHUB_ETH_SPI_SCLK_GPIO=13
+CONFIG_HOMEHUB_ETH_SPI_MOSI_GPIO=11
+CONFIG_HOMEHUB_ETH_SPI_MISO_GPIO=12
+CONFIG_HOMEHUB_ETH_SPI_CS_GPIO=14
+CONFIG_HOMEHUB_ETH_INT_GPIO=10
+CONFIG_HOMEHUB_ETH_RST_GPIO=9
+
+# The onboard WS2812, green first.
+CONFIG_HOMEHUB_LED_BACKEND_DEVKIT_GPIO27=y
+CONFIG_HOMEHUB_LED_STRIP_GPIO=21
+CONFIG_HOMEHUB_LED_RGB_ORDER=n
+# BOOT button, active low.
+CONFIG_HOMEHUB_BUTTON_GPIO=0
+
+# 16 MB quad flash (W25Q128).
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# Octal PSRAM holds the TLS buffers and keeps the home-network tunnel on.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_MODE_QUAD=n
+CONFIG_SPIRAM_SPEED_80M=y
+
+# The BLE controller already takes ~70 KB of internal RAM on the S3; keep the
+# NimBLE host's allocations in PSRAM so pairing has room.
+CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
