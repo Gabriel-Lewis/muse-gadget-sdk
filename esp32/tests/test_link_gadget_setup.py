@@ -175,6 +175,36 @@ int main(void) {
 }
 """
 
+# The W5500 Ethernet uplink's build (eth_uplink.c): its one network is open,
+# so the app sends it with an empty password, or none.
+PROVISION_V2_ETHERNET = PROVISION_V2[:PROVISION_V2.index("int main(void) {")] + r"""
+int main(void) {
+    mode = LINK_WIFI_REQUIRED;
+    const char *open[] = {
+        "{\"ssid\":\"Ethernet\",\"password\":\"\"," TOKENS EXTRA "}",
+        "{\"ssid\":\"Ethernet\"," TOKENS EXTRA "}",
+    };
+    for (size_t i = 0; i < sizeof(open) / sizeof(open[0]); i++) {
+        provision_v2(open[i]);
+        provision_args_t *a = taken();
+        assert(!status[0] && a && !strcmp(a->ssid, "Ethernet") && a->password && !*a->password);
+        release();
+    }
+    /* A password, when the app sends one, still goes through. */
+    provision_v2("{\"ssid\":\"Ethernet\",\"password\":\"pw\"," TOKENS EXTRA "}");
+    assert(!status[0] && taken() && !strcmp(taken()->password, "pw"));
+    release();
+    /* A network is still needed, and the tokens; a password must be text. */
+    refused("{" TOKENS "}", "error_missing_credentials");
+    refused("{\"ssid\":\"\",\"password\":\"\"," TOKENS "}", "error_missing_credentials");
+    refused("{\"password\":\"\"," TOKENS "}", "error_missing_credentials");
+    refused("{\"ssid\":\"Ethernet\",\"password\":null," TOKENS "}", "error_missing_credentials");
+    refused("{\"ssid\":\"Ethernet\",\"password\":\"\"}", "error_missing_credentials");
+    printf("PASS provision_v2 ethernet\n");
+    return 0;
+}
+"""
+
 TOKEN_ONLY = r"""
 #include <assert.h>
 #include <stdbool.h>
@@ -1334,6 +1364,10 @@ class LinkGadgetSetupTest(unittest.TestCase):
         source = PROVISION_V2.replace("@TYPES@", types).replace("@BRANCH@", branch)
         out = self.build_and_run(source, [ROOT / "tests/link_fakes/cJSON.c"])
         self.assertIn("PASS provision_v2", out)
+        source = ("#define CONFIG_HOMEHUB_UPLINK_ETHERNET_W5500 1\n"
+                  + PROVISION_V2_ETHERNET.replace("@TYPES@", types).replace("@BRANCH@", branch))
+        out = self.build_and_run(source, [ROOT / "tests/link_fakes/cJSON.c"])
+        self.assertIn("PASS provision_v2 ethernet", out)
 
     def test_token_only_commit_and_rollback(self) -> None:
         app = (ROOT / "main/app.c").read_text()

@@ -48,6 +48,7 @@ before adding a feature to one.
 | ESP32-C5 DevKitC-1 (default) | `esp32c5` | none | `tools/board.sh devkit` |
 | ESP32-C6 devkit without PSRAM | `esp32c6` | `devices/sdkconfig.c6-nopsram` | `tools/board.sh c6-nopsram` |
 | Espressif ESP32-S3-DevKitC-1 v1.1 (N8R8) | `esp32s3` | `devices/sdkconfig.espressif-s3-devkitc-1` | `tools/board.sh espressif-s3-devkitc-1` |
+| Waveshare ESP32-S3-ETH (W5500 Ethernet uplink) | `esp32s3` | `devices/sdkconfig.waveshare-s3-eth` | `tools/board.sh waveshare-s3-eth` |
 | ideaspark ESP32 + 1.9" ST7789 | `esp32` | `devices/sdkconfig.ideaspark` | `tools/board.sh ideaspark` |
 | OLIGHKER-ESP32-AIO-01-EPD420-4C-MUSE | `esp32` | `devices/sdkconfig.olighker-esp32-aio-01-epd420-4c-muse` | `tools/board.sh olighker-esp32-aio-01-epd420-4c-muse` |
 | Waveshare ESP32-C6-LCD-1.47 | `esp32c6` | `devices/sdkconfig.waveshare-c6-lcd-147` | `tools/board.sh waveshare-c6-lcd-147` |

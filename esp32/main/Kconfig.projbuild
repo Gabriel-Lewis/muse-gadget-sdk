@@ -236,6 +236,79 @@ menu "ESP32 Device SDK"
             (UDP or TCP, 1 to 49151) to itself for up to an hour per call, so
             devices on the home network can connect to it. With this off, the
             tunnel carries only connections the VM opens.
+
+    config HOMEHUB_UPLINK_ETHERNET_W5500
+        bool "Reach the network over W5500 SPI Ethernet instead of Wi-Fi"
+        depends on !MUSE_ENABLED && !MUSE_GADGET_BLE_AUDIO && !MUSE_GADGET_BLE_STANDALONE && !HOMEHUB_PIPELINE_BENCH
+        default n
+        help
+            The device joins the network through a WIZnet W5500 on SPI, with
+            DHCP, and never joins Wi-Fi: main/eth_uplink.c builds in place of
+            main/wifi_mgr.c, behind the same wifi_mgr.h. Setup still runs
+            over Bluetooth. While the cable has a link, the network list the
+            app shows holds one open entry, HOMEHUB_ETH_NETWORK_LABEL, and the
+            password setup sends with it is ignored. The Wi-Fi radio is
+            started but never connects, so security draws keep a true RNG
+            once Bluetooth is off (components/secure_random). Headless Link
+            builds only.
+
+if HOMEHUB_UPLINK_ETHERNET_W5500
+
+    config HOMEHUB_ETH_NETWORK_LABEL
+        string "Network name setup shows for the Ethernet uplink"
+        default "Ethernet"
+        help
+            The single entry in the network list the Muse app shows during
+            setup, saved as the device's network once picked. At most 32
+            bytes, as an SSID.
+
+    config HOMEHUB_ETH_SPI_HOST
+        int "SPI host for the W5500 (1 = SPI2, 2 = SPI3)"
+        range 1 2
+        default 1
+
+    config HOMEHUB_ETH_SPI_CLOCK_MHZ
+        int "W5500 SPI clock (MHz)"
+        range 5 80
+        default 20
+
+    config HOMEHUB_ETH_SPI_SCLK_GPIO
+        int "W5500 SCLK GPIO"
+        range 0 48
+        default 13
+
+    config HOMEHUB_ETH_SPI_MOSI_GPIO
+        int "W5500 MOSI GPIO"
+        range 0 48
+        default 11
+
+    config HOMEHUB_ETH_SPI_MISO_GPIO
+        int "W5500 MISO GPIO"
+        range 0 48
+        default 12
+
+    config HOMEHUB_ETH_SPI_CS_GPIO
+        int "W5500 CS GPIO"
+        range 0 48
+        default 14
+
+    config HOMEHUB_ETH_INT_GPIO
+        int "W5500 INT GPIO (-1: poll it instead)"
+        range -1 48
+        default 10
+
+    config HOMEHUB_ETH_POLL_MS
+        int "W5500 poll period without an INT pin (ms)"
+        range 1 1000
+        default 10
+
+    config HOMEHUB_ETH_RST_GPIO
+        int "W5500 RST GPIO (-1: none)"
+        range -1 48
+        default 9
+
+endif
+
     config MUSE_GATT_DBHASH
         bool "GATT Database Hash and Client Supported Features"
         depends on BT_NIMBLE_ENABLED && !BT_NIMBLE_GATT_CACHING && MUSE_GADGET_BLE_AUDIO && !MUSE_GADGET_BLE_HID

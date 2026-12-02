@@ -563,6 +563,13 @@ static void dispatch_command_ex(const uint8_t *data, size_t len, bool decrypted)
         bool wifi_ok = cJSON_IsString(s) && cJSON_IsString(p)
                        && s->valuestring && p->valuestring
                        && *s->valuestring && *p->valuestring;
+#if CONFIG_HOMEHUB_UPLINK_ETHERNET_W5500
+        // The Ethernet uplink's network is open (eth_uplink.c): the app sends
+        // it with an empty password, or none.
+        wifi_ok = wifi_ok
+                  || (cJSON_IsString(s) && s->valuestring && *s->valuestring
+                      && (!p || (cJSON_IsString(p) && p->valuestring)));
+#endif
         // A gadget whose Wi-Fi is optional or absent provisions tokens only
         // when ssid and password are both absent or empty.
         bool token_only = wifi != LINK_WIFI_REQUIRED
@@ -592,7 +599,7 @@ static void dispatch_command_ex(const uint8_t *data, size_t len, bool decrypted)
             // Token-only: no ssid reaches on_provision, which skips Wi-Fi.
             if (!token_only) {
                 a->ssid = dup_str(s->valuestring);
-                a->password = dup_str(p->valuestring);
+                a->password = dup_str(p ? p->valuestring : "");
             }
             a->access_token = dup_str(at->valuestring);
             a->refresh_token = dup_str(rt->valuestring);
